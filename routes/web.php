@@ -18,3 +18,13 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Admin dan aslab: proses operasional
+Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
+    // persetujuan (BL-08), pengembalian (BL-09), laporan (BL-10), surat (BL-11)
+});
+
+// Admin saja: data master
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    // kategori (BL-02), lokasi (BL-03), inventaris (BL-04)
+});

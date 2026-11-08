@@ -15,6 +15,32 @@
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
+                        @role('admin')
+                            @if (Route::has('categories.index'))
+                                <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">Kategori</x-nav-link>
+                            @endif
+                            @if (Route::has('locations.index'))
+                                <x-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">Lokasi</x-nav-link>
+                            @endif
+                            @if (Route::has('inventories.index'))
+                                <x-nav-link :href="route('inventories.index')" :active="request()->routeIs('inventories.*')">Inventaris</x-nav-link>
+                            @endif
+                        @endrole
+
+                        @hasanyrole('admin|aslab')
+                            @if (Route::has('approvals.index'))
+                                <x-nav-link :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">Persetujuan</x-nav-link>
+                            @endif
+                            @if (Route::has('returns.index'))
+                                <x-nav-link :href="route('returns.index')" :active="request()->routeIs('returns.*')">Pengembalian</x-nav-link>
+                            @endif
+                            @if (Route::has('reports.loans'))
+                                <x-nav-link :href="route('reports.loans')" :active="request()->routeIs('reports.*')">Laporan</x-nav-link>
+                            @endif
+                            @if (Route::has('clearance.index'))
+                                <x-nav-link :href="route('clearance.index')" :active="request()->routeIs('clearance.*')">Surat Bebas Lab</x-nav-link>
+                            @endif
+                        @endhasanyrole
                     </x-nav-link>
                 </div>
             </div>
@@ -70,6 +96,32 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+                @role('admin')
+                    @if (Route::has('categories.index'))
+                        <x-responsive-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">Kategori</x-nav-link>
+                    @endif
+                    @if (Route::has('locations.index'))
+                        <x-responsive-nav-link :href="route('locations.index')" :active="request()->routeIs('locations.*')">Lokasi</x-nav-link>
+                    @endif
+                    @if (Route::has('inventories.index'))
+                        <x-responsive-nav-link :href="route('inventories.index')" :active="request()->routeIs('inventories.*')">Inventaris</x-nav-link>
+                    @endif
+                @endrole
+
+                @hasanyrole('admin|aslab')
+                    @if (Route::has('approvals.index'))
+                        <x-responsive-nav-link :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">Persetujuan</x-nav-link>
+                    @endif
+                    @if (Route::has('returns.index'))
+                        <x-responsive-nav-link :href="route('returns.index')" :active="request()->routeIs('returns.*')">Pengembalian</x-nav-link>
+                    @endif
+                    @if (Route::has('reports.loans'))
+                        <x-responsive-nav-link :href="route('reports.loans')" :active="request()->routeIs('reports.*')">Laporan</x-nav-link>
+                    @endif
+                    @if (Route::has('clearance.index'))
+                        <x-responsive-nav-link :href="route('clearance.index')" :active="request()->routeIs('clearance.*')">Surat Bebas Lab</x-nav-link>
+                    @endif
+                @endhasanyrole
             </x-responsive-nav-link>
         </div>
 
