@@ -74,7 +74,35 @@ Untuk mengulang dari nol (data lokal akan terhapus): `php artisan migrate:fresh 
 
 ## Akun Contoh (khusus demo)
 
-Akan diisi setelah konfigurasi role selesai (BL-06)
+## Role dan Hak Akses
+
+Aplikasi memakai paket Spatie Laravel Permission dengan dua role.
+
+| Role | Hak akses | Alasan pembagian |
+| --- | --- | --- |
+| `admin` | Seluruh fitur: data master (kategori, lokasi, inventaris) dan semua proses peminjaman | Penanggung jawab lab yang mengelola data dan kebijakan |
+| `aslab` | Proses operasional: persetujuan, pengembalian, laporan, dan surat bebas lab. Tidak dapat mengubah data master | Petugas harian yang melayani peminjaman tanpa risiko mengubah data master |
+
+Halaman data master hanya dapat dibuka oleh `admin`. Jika `aslab` membuka alamatnya langsung lewat URL, sistem menampilkan halaman 403 (akses ditolak). Pengunjung yang belum login akan diarahkan ke halaman login.
+
+Pengajuan peminjaman oleh peminjam (mahasiswa, dosen, staf) berupa formulir publik dan tidak memerlukan login.
+
+## Akun Contoh
+
+Akun berikut dibuat otomatis oleh seeder dan **khusus untuk demo**. Jangan dipakai di lingkungan produksi.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@lab.test` | `password` |
+| Aslab | `aslab@lab.test` | `password` |
+
+Untuk membuat ulang akun dan role dari awal, jalankan:
+
+```
+php artisan migrate:fresh --seed
+```
+
+Perintah ini menghapus seluruh isi database lokal lalu membuatnya kembali.
 
 Halaman login: `http://127.0.0.1:8000/login`. Formulir peminjaman publik: `http://127.0.0.1:8000/peminjaman`.
 
