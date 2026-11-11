@@ -15,10 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            RoleSeeder::class,
-            UserSeeder::class,
-            // CategorySeeder, LocationSeeder, InventorySeeder ditambahkan nanti
-        ]);
+    $this->call([
+        RoleSeeder::class,   // atau nama seeder role milik Nadhira
+        UserSeeder::class,
+        CategorySeeder::class,
+    ]);
     }
 }

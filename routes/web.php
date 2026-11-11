@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,4 +28,5 @@ Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
 // Admin saja: data master
 Route::middleware(['auth', 'role:admin'])->group(function () {
     // kategori (BL-02), lokasi (BL-03), inventaris (BL-04)
+    Route::resource('categories', CategoryController::class)->except('show');
 });
