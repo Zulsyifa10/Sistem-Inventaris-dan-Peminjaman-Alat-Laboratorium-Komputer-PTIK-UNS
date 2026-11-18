@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
     $this->call([
         RoleSeeder::class,   // atau nama seeder role milik Nadhira
         UserSeeder::class,
+        LocationSeeder::class,
         CategorySeeder::class,
     ]);
     }
