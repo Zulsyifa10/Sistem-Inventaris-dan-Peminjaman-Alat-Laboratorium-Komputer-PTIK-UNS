@@ -2,18 +2,14 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateLocationRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-        public function authorize(): bool
+    public function authorize(): bool
     {
-        return true; // akses dijaga middleware auth + role di route
+        return true;
     }
 
     public function rules(): array

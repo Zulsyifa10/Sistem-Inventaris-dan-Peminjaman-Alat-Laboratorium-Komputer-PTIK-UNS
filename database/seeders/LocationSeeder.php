@@ -10,10 +10,10 @@ class LocationSeeder extends Seeder
     public function run(): void
     {
         $locations = [
-            ['name' => 'Lab Komputer 1', 'description' => 'Ruang praktikum komputer utama'],
-            ['name' => 'Lab Komputer 2', 'description' => 'Ruang praktikum komputer kedua'],
-            ['name' => 'Lemari Peralatan A', 'description' => 'Penyimpanan alat berukuran kecil'],
-            ['name' => 'Ruang Penyimpanan', 'description' => 'Gudang perlengkapan lab'],
+            ['name' => 'Lab Komputer 1', 'description' => 'Ruang praktikum utama'],
+            ['name' => 'Lab Komputer 2', 'description' => 'Ruang praktikum kedua'],
+            ['name' => 'Lemari Peralatan A', 'description' => 'Penyimpanan alat kecil dan kabel'],
+            ['name' => 'Ruang Penyimpanan', 'description' => 'Gudang perangkat cadangan'],
         ];
 
         foreach ($locations as $location) {

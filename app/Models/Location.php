@@ -17,7 +17,7 @@ class Location extends Model
 
     /**
      * True jika lokasi masih dipakai inventaris.
-     * Aman dipanggil walaupun tabel inventories belum ada.
+     * Aman dipanggil di BL-03 walaupun tabel inventories belum ada.
      */
     public function isInUse(): bool
     {
