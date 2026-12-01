@@ -30,11 +30,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // --- BL-02: CRUD Kategori ---
-    
-Route::resource('categories', CategoryController::class)->except('show');
+    Route::resource('categories', CategoryController::class)->except('show');
 
     // --- BL-04: CRUD Inventaris ---
-    // Route::resource('inventories', InventoryController::class);
+    Route::resource('inventories', InventoryController::class);
 });
 
 
