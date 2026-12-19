@@ -41,10 +41,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
 
     // --- BL-09: Pengembalian ---
-    // Route::get('/pengembalian', [ReturnController::class, 'index'])->name('returns.index');
-    // Route::get('/pengembalian/{loan}', [ReturnController::class, 'show'])->name('returns.show');
-    // Route::get('/pengembalian/{loan}/catat', [ReturnController::class, 'create'])->name('returns.create');
-    // Route::post('/pengembalian/{loan}', [ReturnController::class, 'store'])->name('returns.store');
+    Route::get('/pengembalian', [ReturnController::class, 'index'])->name('returns.index');
+    Route::get('/pengembalian/{loan}', [ReturnController::class, 'show'])->name('returns.show');
+    Route::get('/pengembalian/{loan}/catat', [ReturnController::class, 'create'])->name('returns.create');
+    Route::post('/pengembalian/{loan}', [ReturnController::class, 'store'])->name('returns.store');
 
     // --- BL-10: Laporan ---
     // Route::get('/laporan/peminjaman', [ReportController::class, 'loans'])->name('reports.loans');
