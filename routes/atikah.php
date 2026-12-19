@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Route;
 // ======================= PUBLIK (tanpa login) =======================
 
 // --- BL-07: Form peminjaman ---
-// Route::get('/peminjaman', [LoanController::class, 'create'])->name('loans.create');
-// Route::post('/peminjaman', [LoanController::class, 'store'])->name('loans.store');
-// Route::get('/peminjaman/selesai/{loan_number}', [LoanController::class, 'done'])->name('loans.done');
+Route::get('/peminjaman', [LoanController::class, 'create'])->name('loans.create');
+Route::post('/peminjaman', [LoanController::class, 'store'])->name('loans.store');
+Route::get('/peminjaman/selesai/{loan_number}', [LoanController::class, 'done'])->name('loans.done');
 
 
 // ================= ADMIN SAJA (data master) =================
