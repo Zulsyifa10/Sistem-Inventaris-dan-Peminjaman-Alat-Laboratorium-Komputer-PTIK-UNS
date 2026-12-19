@@ -15,6 +15,7 @@ class Loan extends Model
     public const STATUS_DISETUJUI = 'disetujui';
     public const STATUS_DITOLAK = 'ditolak';
     public const STATUS_SEBAGIAN_DIKEMBALIKAN = 'sebagian_dikembalikan';
+    public const STATUS_SEBAGIAN = self::STATUS_SEBAGIAN_DIKEMBALIKAN;
     public const STATUS_SELESAI = 'selesai';
 
     protected $fillable = [
