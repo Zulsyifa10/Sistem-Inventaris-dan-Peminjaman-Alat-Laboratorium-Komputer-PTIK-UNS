@@ -17,6 +17,14 @@ class Loan extends Model
     public const STATUS_SEBAGIAN_DIKEMBALIKAN = 'sebagian_dikembalikan';
     public const STATUS_SELESAI = 'selesai';
 
+    public const STATUS_LABELS = [
+        self::STATUS_MENUNGGU => 'Menunggu Persetujuan',
+        self::STATUS_DISETUJUI => 'Disetujui (Dipinjam)',
+        self::STATUS_DITOLAK => 'Ditolak',
+        self::STATUS_SEBAGIAN_DIKEMBALIKAN => 'Sebagian Dikembalikan',
+        self::STATUS_SELESAI => 'Selesai',
+    ];
+
     protected $fillable = [
         'loan_number',
         'borrower_type',
@@ -50,6 +58,18 @@ class Loan extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function getBorrowerIdentityAttribute(): string
+    {
+        return $this->borrower_type === 'mahasiswa'
+            ? 'NIM ' . $this->nim
+            : 'NIP/NIDN ' . $this->nip;
     }
 
     public static function generateNumber(): string
