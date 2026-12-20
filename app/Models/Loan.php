@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,14 @@ class Loan extends Model
     public const STATUS_SEBAGIAN_DIKEMBALIKAN = 'sebagian_dikembalikan';
     public const STATUS_SEBAGIAN = self::STATUS_SEBAGIAN_DIKEMBALIKAN;
     public const STATUS_SELESAI = 'selesai';
+
+    public const STATUS_LABELS = [
+        self::STATUS_MENUNGGU => 'Menunggu Persetujuan',
+        self::STATUS_DISETUJUI => 'Disetujui',
+        self::STATUS_DITOLAK => 'Ditolak',
+        self::STATUS_SEBAGIAN_DIKEMBALIKAN => 'Sebagian Dikembalikan',
+        self::STATUS_SELESAI => 'Selesai',
+    ];
 
     protected $fillable = [
         'loan_number',
@@ -51,6 +60,26 @@ class Loan extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    protected function statusLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => self::STATUS_LABELS[$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status)),
+        );
+    }
+
+    protected function borrowerIdentity(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $identifier = $this->nim ?: $this->nip;
+
+                return $identifier
+                    ? "{$this->borrower_name} ({$identifier})"
+                    : $this->borrower_name;
+            },
+        );
     }
 
     public static function generateNumber(): string
