@@ -42,11 +42,10 @@ Route::resource('locations', LocationController::class)->except('show');
 // ================= ADMIN DAN ASLAB (proses operasional) =================
 Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
 
-    // --- BL-08: Persetujuan ---
-    // Route::get('/persetujuan', [ApprovalController::class, 'index'])->name('approvals.index');
-    // Route::get('/persetujuan/{loan}', [ApprovalController::class, 'show'])->name('approvals.show');
-    // Route::post('/persetujuan/{loan}/setujui', [ApprovalController::class, 'approve'])->name('approvals.approve');
-    // Route::post('/persetujuan/{loan}/tolak', [ApprovalController::class, 'reject'])->name('approvals.reject');
+    Route::get('/persetujuan', [ApprovalController::class, 'index'])->name('approvals.index');
+    Route::get('/persetujuan/{loan}', [ApprovalController::class, 'show'])->name('approvals.show');
+    Route::post('/persetujuan/{loan}/setujui', [ApprovalController::class, 'approve'])->name('approvals.approve');
+    Route::post('/persetujuan/{loan}/tolak', [ApprovalController::class, 'reject'])->name('approvals.reject');
 
     // --- BL-11: Surat Bebas Lab ---
     // Route::get('/surat-bebas-lab', [ClearanceLetterController::class, 'index'])->name('clearance.index');
