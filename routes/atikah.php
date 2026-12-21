@@ -47,6 +47,6 @@ Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
     Route::post('/pengembalian/{loan}', [ReturnController::class, 'store'])->name('returns.store');
 
     // --- BL-10: Laporan ---
-    // Route::get('/laporan/peminjaman', [ReportController::class, 'loans'])->name('reports.loans');
-    // Route::get('/laporan/inventaris', [ReportController::class, 'inventories'])->name('reports.inventories');
+    Route::get('/laporan/peminjaman', [ReportController::class, 'loans'])->name('reports.loans');
+    Route::get('/laporan/inventaris', [ReportController::class, 'inventories'])->name('reports.inventories');
 });
