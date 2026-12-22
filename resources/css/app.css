@@ -364,12 +364,15 @@ span.rounded { border-radius: 9999px; font-weight: 600; }
 .report-tabs a[aria-current] { color: var(--brand-700); background: #fff; box-shadow: var(--shadow-sm); }
 .report-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .9rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
 .report-filter > div { min-width: 11rem; }
+.report-table .badge { white-space: normal; }
 .report-table .is-zero { color: #94a3b8; }
 .print-head, .print-title { display: none; }
 @media (max-width: 639px) { .report-filter > div { width: 100%; } }
 
 @media print {
     .report-filter, .public-hero, .public-foot { display: none !important; }
+    .app-shell { display: block; min-height: 0; }
+    .app-content { animation: none; }
     .public-main { margin-top: 0; }
     body.public-body { background: #fff; }
     .form-card { box-shadow: none; break-inside: avoid; }

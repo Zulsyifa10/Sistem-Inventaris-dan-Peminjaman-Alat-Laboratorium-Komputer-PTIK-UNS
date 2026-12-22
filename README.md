@@ -21,7 +21,7 @@ Laravel, MySQL (XAMPP/phpMyAdmin), Blade, Tailwind CSS, Laravel Breeze (autentik
 - Formulir pengajuan peminjaman publik (tanpa login), multi-alat
 - Persetujuan atau penolakan pengajuan dengan perubahan stok yang aman
 - Pengembalian sebagian dengan pencatatan kondisi alat
-- Laporan riwayat peminjaman dan laporan inventaris dengan filter, siap cetak dengan kop UNS
+- Laporan riwayat peminjaman dan laporan inventaris dengan filter tanggal, peminjam, jenis peminjam, alat, dan status, siap cetak dengan kop UNS
 - Dashboard ringkasan stok dan status peminjaman
 - Penerbitan Surat Keterangan Bebas Laboratorium (PDF)
 
@@ -115,6 +115,3 @@ Pelacakan pekerjaan menggunakan Trello (tautan: https://trello.com/b/6uHHUQ9N/si
 
 15 skenario pengujian fungsional beserta hasil dan screenshot ada di [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md).
 
-## Video Demo
-
-Tautan: (isi tautan video)

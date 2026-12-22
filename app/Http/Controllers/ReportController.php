@@ -11,8 +11,7 @@ class ReportController extends Controller
 {
     public function loans(Request $request)
     {
-        $query = Loan::with(['approver'])
-            ->withCount('details')
+        $query = Loan::with(['approver', 'details.inventory', 'returns.details.inventory'])
             ->latest('loan_date')
             ->latest('id');
 
@@ -28,10 +27,30 @@ class ReportController extends Controller
             $query->whereDate('loan_date', '<=', $request->to_date);
         }
 
+        // Nama atau identitas peminjam, bisa juga nomor peminjaman
+        if ($request->filled('borrower')) {
+            $keyword = '%' . $request->borrower . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->where('borrower_name', 'like', $keyword)
+                    ->orWhere('nim', 'like', $keyword)
+                    ->orWhere('nip', 'like', $keyword)
+                    ->orWhere('loan_number', 'like', $keyword);
+            });
+        }
+
+        if ($request->filled('borrower_type')) {
+            $query->where('borrower_type', $request->borrower_type);
+        }
+
+        if ($request->filled('inventory_id')) {
+            $query->whereHas('details', fn ($q) => $q->where('inventory_id', $request->inventory_id));
+        }
+
         $loans = $query->paginate($this->perPage($request, $query))->withQueryString();
         $statusLabels = Loan::STATUS_LABELS;
+        $tools = Inventory::orderBy('name')->get(['id', 'name', 'code']);
 
-        return view('reports.loans', compact('loans', 'statusLabels'));
+        return view('reports.loans', compact('loans', 'statusLabels', 'tools'));
     }
 
     public function inventories(Request $request)
