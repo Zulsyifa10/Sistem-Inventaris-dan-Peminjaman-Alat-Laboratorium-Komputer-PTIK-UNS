@@ -47,10 +47,9 @@ Route::middleware(['auth', 'role:admin|aslab'])->group(function () {
     Route::post('/persetujuan/{loan}/setujui', [ApprovalController::class, 'approve'])->name('approvals.approve');
     Route::post('/persetujuan/{loan}/tolak', [ApprovalController::class, 'reject'])->name('approvals.reject');
 
-    // --- BL-11: Surat Bebas Lab ---
-    // Route::get('/surat-bebas-lab', [ClearanceLetterController::class, 'index'])->name('clearance.index');
-    // Route::post('/surat-bebas-lab/periksa', [ClearanceLetterController::class, 'check'])->name('clearance.check');
-    // Route::post('/surat-bebas-lab/terbitkan', [ClearanceLetterController::class, 'store'])->name('clearance.store');
+    Route::get('/surat-bebas-lab', [ClearanceLetterController::class, 'index'])->name('clearance.index');
+    Route::post('/surat-bebas-lab/periksa', [ClearanceLetterController::class, 'check'])->name('clearance.check');
+    Route::post('/surat-bebas-lab/terbitkan', [ClearanceLetterController::class, 'store'])->name('clearance.store');
 });
 
 // Route milik Atikah (BL-02, BL-04, BL-07, BL-09, BL-10)
