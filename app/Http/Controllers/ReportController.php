@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory;
 use App\Models\Loan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -27,7 +28,7 @@ class ReportController extends Controller
             $query->whereDate('loan_date', '<=', $request->to_date);
         }
 
-        $loans = $query->paginate(15)->withQueryString();
+        $loans = $query->paginate($this->perPage($request, $query))->withQueryString();
         $statusLabels = Loan::STATUS_LABELS;
 
         return view('reports.loans', compact('loans', 'statusLabels'));
@@ -45,8 +46,14 @@ class ReportController extends Controller
             });
         }
 
-        $inventories = $query->paginate(15)->withQueryString();
+        $inventories = $query->paginate($this->perPage($request, $query))->withQueryString();
 
         return view('reports.inventories', compact('inventories'));
+    }
+
+    /** Di layar 15 baris per halaman. Mode cetak (?cetak=1) menampilkan semua baris sesuai filter. */
+    private function perPage(Request $request, Builder $query): int
+    {
+        return $request->boolean('cetak') ? max(1, $query->clone()->count()) : 15;
     }
 }

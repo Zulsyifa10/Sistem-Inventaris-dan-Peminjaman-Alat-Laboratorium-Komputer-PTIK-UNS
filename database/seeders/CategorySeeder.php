@@ -1,9 +1,18 @@
-use App\Models\Category;
+<?php
 
-public function run(): void
+namespace Database\Seeders;
+
+use App\Models\Category;
+use Illuminate\Database\Seeder;
+
+class CategorySeeder extends Seeder
 {
-    $names = ['Komputer', 'Jaringan', 'Peripheral', 'Proyektor', 'Kabel dan Konektor'];
-    foreach ($names as $name) {
-        Category::firstOrCreate(['name' => $name]);
+    public function run(): void
+    {
+        $names = ['Komputer', 'Jaringan', 'Peripheral', 'Proyektor', 'Kabel dan Konektor'];
+
+        foreach ($names as $name) {
+            Category::firstOrCreate(['name' => $name]);
+        }
     }
 }

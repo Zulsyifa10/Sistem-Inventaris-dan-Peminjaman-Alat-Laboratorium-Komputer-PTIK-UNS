@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Loan extends Model
 {
@@ -60,6 +61,39 @@ class Loan extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /** Riwayat pengembalian (satu peminjaman bisa dikembalikan bertahap) */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(LoanReturn::class);
+    }
+
+    /** Hanya peminjaman yang alatnya masih di luar lab yang bisa dicatat pengembaliannya */
+    public function canBeReturned(): bool
+    {
+        return in_array($this->status, [self::STATUS_DISETUJUI, self::STATUS_SEBAGIAN], true);
+    }
+
+    /** Jumlah yang sudah kembali per alat: [inventory_id => jumlah] */
+    public function returnedQuantities(): Collection
+    {
+        return LoanReturnDetail::query()
+            ->whereIn('loan_return_id', $this->returns()->select('id'))
+            ->selectRaw('inventory_id, SUM(quantity) as total')
+            ->groupBy('inventory_id')
+            ->pluck('total', 'inventory_id')
+            ->map(fn ($total) => (int) $total);
+    }
+
+    /** Sisa yang belum kembali per alat: [inventory_id => jumlah]. Selalu dihitung ulang dari database. */
+    public function remainingQuantities(): Collection
+    {
+        $returned = $this->returnedQuantities();
+
+        return $this->details()
+            ->pluck('quantity', 'inventory_id')
+            ->map(fn ($quantity, $inventoryId) => max(0, (int) $quantity - ($returned[$inventoryId] ?? 0)));
     }
 
     protected function statusLabel(): Attribute

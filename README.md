@@ -21,18 +21,23 @@ Laravel, MySQL (XAMPP/phpMyAdmin), Blade, Tailwind CSS, Laravel Breeze (autentik
 - Formulir pengajuan peminjaman publik (tanpa login), multi-alat
 - Persetujuan atau penolakan pengajuan dengan perubahan stok yang aman
 - Pengembalian sebagian dengan pencatatan kondisi alat
-- Laporan riwayat peminjaman dan laporan inventaris dengan filter
+- Laporan riwayat peminjaman dan laporan inventaris dengan filter, siap cetak dengan kop UNS
+- Dashboard ringkasan stok dan status peminjaman
 - Penerbitan Surat Keterangan Bebas Laboratorium (PDF)
 
 ## Kebutuhan Sistem
 
-PHP sesuai versi Laravel yang dipakai, Composer, Node.js dan npm, MySQL (XAMPP), Git.
+- PHP 8.4.1 atau lebih baru (cek dengan `php -v`)
+- Composer
+- Node.js dan npm
+- MySQL (XAMPP)
+- Git
 
 ## Langkah Instalasi
 
 1. Clone repository:
    ```
-   git clone <https://github.com/Zulsyifa10/Sistem-Inventaris-dan-Peminjaman-Alat-Laboratorium-Komputer-PTIK-UNS.git> inventaris-lab
+   git clone https://github.com/Zulsyifa10/Sistem-Inventaris-dan-Peminjaman-Alat-Laboratorium-Komputer-PTIK-UNS.git inventaris-lab
    cd inventaris-lab
    ```
 2. Nyalakan **Apache** dan **MySQL** di XAMPP. Buka `http://localhost/phpmyadmin`, buat database kosong bernama `inventaris_lab` (collation `utf8mb4_unicode_ci`).
@@ -69,6 +74,7 @@ PHP sesuai versi Laravel yang dipakai, Composer, Node.js dan npm, MySQL (XAMPP),
    php artisan serve
    ```
    Buka `http://127.0.0.1:8000`.
+8. Isi data alat pertama. Data awal hanya berisi akun, kategori, dan lokasi, jadi login sebagai admin lalu tambahkan alat di menu **Inventaris**. Setelah itu alat muncul di formulir peminjaman.
 
 Untuk mengulang dari nol (data lokal akan terhapus): `php artisan migrate:fresh --seed`.
 
@@ -107,4 +113,8 @@ Pelacakan pekerjaan menggunakan Trello (tautan: https://trello.com/b/6uHHUQ9N/si
 
 ## Pengujian
 
-Skenario dan hasil pengujian ada di `docs/PENGUJIAN.md`.
+15 skenario pengujian fungsional beserta hasil dan screenshot ada di [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md).
+
+## Video Demo
+
+Tautan: (isi tautan video)

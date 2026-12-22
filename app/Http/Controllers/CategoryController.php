@@ -42,10 +42,10 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        // TODO BL-04: aktifkan setelah model Inventory ada
-        // if ($category->inventories()->exists()) {
-        //     return back()->with('error', 'Kategori masih dipakai oleh inventaris.');
-        // }
+        if ($category->inventories()->exists()) {
+            return redirect()->route('categories.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih dipakai oleh inventaris.');
+        }
 
         $category->delete();
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus.');

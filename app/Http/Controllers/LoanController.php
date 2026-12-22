@@ -16,10 +16,8 @@ class LoanController extends Controller
     public function create(): View
     {
         $inventories = Inventory::query()
-            ->when(
-                \Illuminate\Support\Facades\Schema::hasColumn('inventories', 'stock'),
-                fn ($query) => $query->where('stock', '>', 0)
-            )
+            ->where('is_active', true)
+            ->where('qty_baik', '>', 0)
             ->orderBy('name')
             ->get();
 
@@ -45,13 +43,15 @@ class LoanController extends Controller
                 $inventory = Inventory::query()->lockForUpdate()->find($inventoryId);
 
                 if (! $inventory) {
-                    $errors["items"] = 'Salah satu alat yang dipilih tidak ditemukan.';
+                    $errors['items'][] = 'Salah satu alat yang dipilih tidak ditemukan.';
                     continue;
                 }
 
-                $availableStock = $inventory->stock ?? $inventory->quantity ?? null;
-                if ($availableStock !== null && $requestedQty > (int) $availableStock) {
-                    $errors["items"] = "Jumlah pinjam untuk {$inventory->name} melebihi stok tersedia ({$availableStock}).";
+                // Hanya unit berkondisi baik yang boleh dipinjam
+                if (! $inventory->is_active) {
+                    $errors['items'][] = "{$inventory->name} sedang nonaktif dan tidak dapat dipinjam.";
+                } elseif ($requestedQty > $inventory->qty_baik) {
+                    $errors['items'][] = "Jumlah pinjam untuk {$inventory->name} melebihi stok tersedia ({$inventory->qty_baik}).";
                 }
 
                 $inventories[$inventoryId] = $inventory;

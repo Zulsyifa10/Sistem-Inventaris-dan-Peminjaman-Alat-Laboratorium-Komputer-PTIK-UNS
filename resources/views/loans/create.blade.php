@@ -1,188 +1,210 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Form Peminjaman Alat Laboratorium</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; color: #1f2937; }
-        h1 { margin-bottom: 8px; }
-        .subtitle { color: #6b7280; margin-bottom: 24px; }
-        .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fff; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-weight: 600; margin-bottom: 6px; }
-        input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 14px; }
-        .item-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 10px; align-items: center; margin-bottom: 10px; }
-        .btn { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
-        .btn-primary { background: #2563eb; color: #fff; font-weight: 600; }
-        .btn-secondary { background: #e5e7eb; color: #111827; }
-        .btn-danger { background: #fee2e2; color: #991b1b; }
-        .alert-error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
-        .field-error { color: #dc2626; font-size: 13px; margin-top: 4px; }
-        .hidden { display: none; }
-    </style>
-</head>
-<body>
-    <h1>Form Pengajuan Peminjaman Alat</h1>
-    <p class="subtitle">Lengkapi data peminjam, jadwal peminjaman, dan daftar alat laboratorium yang ingin dipinjam.</p>
+<x-public-layout title="Form Peminjaman Alat - Lab Komputer PTIK UNS">
+    @php
+        // Hanya alat aktif yang stok baiknya masih ada yang bisa diajukan.
+        $tools = $inventories->filter(fn ($i) => $i->is_active && $i->qty_baik > 0);
+        $oldItems = old('items', [['inventory_id' => '', 'quantity' => 1]]);
+        $nextIndex = max(array_map('intval', array_keys($oldItems)) ?: [-1]) + 1;
+        $today = now()->toDateString();
+    @endphp
 
-    @if ($errors->any())
-        <div class="alert-error">
-            <strong>Periksa kembali isian formulir:</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="mx-auto max-w-3xl px-4">
+        <x-error-summary />
 
-    <form action="{{ route('loans.store') }}" method="POST">
-        @csrf
+        <form action="{{ route('loans.store') }}" method="POST" id="loan-form" class="space-y-5">
+            @csrf
 
-        <div class="card">
-            <h2>Data Peminjam</h2>
-
-            <div class="form-group">
-                <label for="borrower_type">Jenis Peminjam</label>
-                <select name="borrower_type" id="borrower_type" required>
-                    <option value="">-- Pilih Jenis Peminjam --</option>
-                    <option value="mahasiswa" @selected(old('borrower_type') === 'mahasiswa')>Mahasiswa</option>
-                    <option value="dosen" @selected(old('borrower_type') === 'dosen')>Dosen</option>
-                    <option value="staf" @selected(old('borrower_type') === 'staf')>Staf</option>
-                </select>
-                @error('borrower_type') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="borrower_name">Nama Lengkap</label>
-                <input type="text" name="borrower_name" id="borrower_name" value="{{ old('borrower_name') }}" required>
-                @error('borrower_name') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group" id="nim-group">
-                <label for="nim">NIM</label>
-                <input type="text" name="nim" id="nim" value="{{ old('nim') }}">
-                @error('nim') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group" id="nip-group">
-                <label for="nip">NIP</label>
-                <input type="text" name="nip" id="nip" value="{{ old('nip') }}">
-                @error('nip') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="contact">Kontak (No. HP / WhatsApp / Email)</label>
-                <input type="text" name="contact" id="contact" value="{{ old('contact') }}" required>
-                @error('contact') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>Jadwal & Keperluan</h2>
-
-            <div class="form-group">
-                <label for="loan_date">Tanggal Pinjam</label>
-                <input type="date" name="loan_date" id="loan_date" value="{{ old('loan_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" required>
-                @error('loan_date') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="expected_return_date">Tanggal Rencana Kembali</label>
-                <input type="date" name="expected_return_date" id="expected_return_date" value="{{ old('expected_return_date') }}" required>
-                @error('expected_return_date') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="purpose">Keperluan Peminjaman</label>
-                <textarea name="purpose" id="purpose" rows="3" required>{{ old('purpose') }}</textarea>
-                @error('purpose') <div class="field-error">{{ $message }}</div> @enderror
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>Daftar Alat yang Dipinjam</h2>
-
-            @php
-                $oldItems = old('items', [['inventory_id' => '', 'quantity' => 1]]);
-            @endphp
-
-            <div id="items-container">
-                @foreach ($oldItems as $index => $item)
-                    <div class="item-row">
-                        <select name="items[{{ $index }}][inventory_id]" required>
-                            <option value="">-- Pilih Alat --</option>
-                            @foreach ($inventories as $inventory)
-                                @php
-                                    $stock = $inventory->stock ?? $inventory->quantity ?? null;
-                                @endphp
-                                <option value="{{ $inventory->id }}" @selected((string) ($item['inventory_id'] ?? '') === (string) $inventory->id)>
-                                    {{ $inventory->name }}@if(!is_null($stock)) (Stok: {{ $stock }})@endif
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <input type="number" name="items[{{ $index }}][quantity]" min="1" value="{{ $item['quantity'] ?? 1 }}" required>
-
-                        <button type="button" class="btn btn-danger remove-item-btn">Hapus</button>
+            {{-- 1. DATA PEMINJAM --}}
+            <section class="form-card">
+                <header class="form-card-head">
+                    <span class="stat-icon indigo"><x-icon name="user" /></span>
+                    <div>
+                        <h2>Data Peminjam</h2>
+                        <p>Isi sesuai identitas resmi agar mudah diverifikasi petugas.</p>
                     </div>
-                @endforeach
+                </header>
+
+                <fieldset>
+                    <legend class="field-label">Jenis peminjam</legend>
+                    <div class="choice-grid">
+                        @foreach (['mahasiswa' => 'Mahasiswa', 'dosen' => 'Dosen', 'staf' => 'Staf'] as $value => $label)
+                            <label class="choice">
+                                <input type="radio" name="borrower_type" value="{{ $value }}" required @checked(old('borrower_type') === $value)>
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('borrower_type') <p class="field-error">{{ $message }}</p> @enderror
+                </fieldset>
+
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label for="borrower_name" class="field-label">Nama lengkap</label>
+                        <input type="text" name="borrower_name" id="borrower_name" value="{{ old('borrower_name') }}"
+                               maxlength="100" autocomplete="name" required class="field-input">
+                        @error('borrower_name') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div id="nim-group" hidden>
+                        <label for="nim" class="field-label">NIM</label>
+                        <input type="text" name="nim" id="nim" value="{{ old('nim') }}" maxlength="20" class="field-input">
+                        @error('nim') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div id="nip-group" hidden>
+                        <label for="nip" class="field-label">NIP</label>
+                        <input type="text" name="nip" id="nip" value="{{ old('nip') }}" maxlength="30" class="field-input">
+                        @error('nip') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div id="contact-group" class="sm:col-span-2">
+                        <label for="contact" class="field-label">Kontak</label>
+                        <input type="text" name="contact" id="contact" value="{{ old('contact') }}"
+                               maxlength="30" placeholder="No. HP, WhatsApp, atau email" required class="field-input">
+                        @error('contact') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </section>
+
+            {{-- 2. JADWAL DAN KEPERLUAN --}}
+            <section class="form-card">
+                <header class="form-card-head">
+                    <span class="stat-icon amber"><x-icon name="clock" /></span>
+                    <div>
+                        <h2>Jadwal dan Keperluan</h2>
+                        <p>Tentukan kapan alat diambil dan kapan akan dikembalikan.</p>
+                    </div>
+                </header>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="loan_date" class="field-label">Tanggal pinjam</label>
+                        <input type="date" name="loan_date" id="loan_date" value="{{ old('loan_date', $today) }}"
+                               min="{{ $today }}" required class="field-input">
+                        @error('loan_date') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="expected_return_date" class="field-label">Rencana kembali</label>
+                        <input type="date" name="expected_return_date" id="expected_return_date"
+                               value="{{ old('expected_return_date') }}" min="{{ old('loan_date', $today) }}" required class="field-input">
+                        @error('expected_return_date') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="purpose" class="field-label">Keperluan peminjaman</label>
+                        <textarea name="purpose" id="purpose" rows="3" maxlength="500" required class="field-input"
+                                  placeholder="Contoh: praktikum Jaringan Komputer kelas A">{{ old('purpose') }}</textarea>
+                        @error('purpose') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </section>
+
+            {{-- 3. DAFTAR ALAT --}}
+            <section class="form-card">
+                <header class="form-card-head">
+                    <span class="stat-icon green"><x-icon name="box" /></span>
+                    <div>
+                        <h2>Alat yang Dipinjam</h2>
+                        <p>Bisa lebih dari satu alat dalam satu pengajuan.</p>
+                    </div>
+                </header>
+
+                @if ($tools->isEmpty())
+                    <div class="empty-state">Belum ada alat yang tersedia untuk dipinjam saat ini. Silakan hubungi petugas laboratorium.</div>
+                @else
+                    <div id="items-container" class="space-y-3">
+                        @foreach ($oldItems as $index => $item)
+                            @include('loans._item', ['index' => $index, 'item' => $item])
+                        @endforeach
+                    </div>
+
+                    <button type="button" id="add-item-btn" class="add-item">
+                        <x-icon name="plus" /> Tambah alat
+                    </button>
+
+                    {{-- Cetakan baris baru, disalin oleh JavaScript di bawah --}}
+                    <template id="item-template">
+                        @include('loans._item', ['index' => '__INDEX__', 'item' => ['inventory_id' => '', 'quantity' => 1]])
+                    </template>
+                @endif
+                @error('items') <p class="field-error">{{ $message }}</p> @enderror
+            </section>
+
+            <div class="form-submit">
+                <p>Pastikan data sudah benar. Nomor peminjaman muncul setelah pengajuan dikirim.</p>
+                <button type="submit" @disabled($tools->isEmpty())
+                        class="rounded-md bg-indigo-600 px-6 py-3 text-sm text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    Kirim Pengajuan
+                </button>
             </div>
-
-            <button type="button" class="btn btn-secondary" id="add-item-btn">+ Tambah Alat</button>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Kirim Pengajuan Peminjaman</button>
-    </form>
+        </form>
+    </div>
 
     <script>
-        const borrowerTypeSelect = document.getElementById('borrower_type');
-        const nimGroup = document.getElementById('nim-group');
-        const nipGroup = document.getElementById('nip-group');
+        // --- NIM untuk mahasiswa, NIP untuk dosen dan staf ---
+        const form = document.getElementById('loan-form');
 
-        function toggleIdentifierField() {
-            const type = borrowerTypeSelect.value;
-            nimGroup.classList.toggle('hidden', type !== 'mahasiswa');
-            nipGroup.classList.toggle('hidden', !['dosen', 'staf'].includes(type));
-        }
+        function toggleIdentifier() {
+            const type = form.querySelector('[name="borrower_type"]:checked')?.value;
+            const show = { nim: type === 'mahasiswa', nip: type === 'dosen' || type === 'staf' };
 
-        borrowerTypeSelect.addEventListener('change', toggleIdentifierField);
-        toggleIdentifierField();
-
-        const itemsContainer = document.getElementById('items-container');
-        const addItemBtn = document.getElementById('add-item-btn');
-        let itemIndex = {{ count($oldItems) }};
-
-        function buildInventoryOptions() {
-            return `
-                <option value="">-- Pilih Alat --</option>
-                @foreach ($inventories as $inventory)
-                    @php $stock = $inventory->stock ?? $inventory->quantity ?? null; @endphp
-                    <option value="{{ $inventory->id }}">{{ addslashes($inventory->name) }}@if(!is_null($stock)) (Stok: {{ $stock }})@endif</option>
-                @endforeach
-            `;
-        }
-
-        addItemBtn.addEventListener('click', () => {
-            const row = document.createElement('div');
-            row.className = 'item-row';
-            row.innerHTML = `
-                <select name="items[${itemIndex}][inventory_id]" required>${buildInventoryOptions()}</select>
-                <input type="number" name="items[${itemIndex}][quantity]" min="1" value="1" required>
-                <button type="button" class="btn btn-danger remove-item-btn">Hapus</button>
-            `;
-            itemsContainer.appendChild(row);
-            itemIndex++;
-        });
-
-        itemsContainer.addEventListener('click', (event) => {
-            if (!event.target.classList.contains('remove-item-btn')) return;
-            const rows = itemsContainer.querySelectorAll('.item-row');
-            if (rows.length > 1) {
-                event.target.closest('.item-row').remove();
+            for (const [field, visible] of Object.entries(show)) {
+                document.getElementById(`${field}-group`).hidden = !visible;
+                document.getElementById(field).required = visible;
             }
-        });
+            document.getElementById('contact-group').classList.toggle('sm:col-span-2', !type);
+        }
+        form.querySelectorAll('[name="borrower_type"]').forEach((radio) => radio.addEventListener('change', toggleIdentifier));
+        toggleIdentifier();
+
+        // --- Tanggal kembali tidak boleh sebelum tanggal pinjam ---
+        const loanDate = document.getElementById('loan_date');
+        const returnDate = document.getElementById('expected_return_date');
+        loanDate.addEventListener('change', () => { returnDate.min = loanDate.value; });
+
+        // --- Daftar alat ---
+        const container = document.getElementById('items-container');
+        if (container) {
+            const template = document.getElementById('item-template');
+            const addButton = document.getElementById('add-item-btn');
+            let nextIndex = {{ $nextIndex }};
+
+            function refreshRows() {
+                const rows = [...container.querySelectorAll('.item-row')];
+                const selects = rows.map((row) => row.querySelector('select'));
+                const chosen = selects.map((select) => select.value).filter(Boolean);
+
+                rows.forEach((row, i) => {
+                    const select = selects[i];
+                    const quantity = row.querySelector('input[type="number"]');
+                    const stock = select.selectedOptions[0]?.dataset.stock;
+
+                    // Alat yang sudah dipilih di baris lain tidak bisa dipilih lagi
+                    [...select.options].forEach((option) => {
+                        option.disabled = option.value !== '' && option.value !== select.value && chosen.includes(option.value);
+                    });
+
+                    if (stock) { quantity.max = stock; } else { quantity.removeAttribute('max'); }
+                    row.querySelector('.item-stock').textContent = stock ? `Tersedia ${stock} unit` : '';
+                    row.querySelector('.remove-item-btn').disabled = rows.length === 1;
+                });
+
+                addButton.hidden = rows.length >= {{ $tools->count() }};
+            }
+
+            addButton?.addEventListener('click', () => {
+                container.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', nextIndex++));
+                refreshRows();
+                container.lastElementChild.querySelector('select').focus();
+            });
+            container.addEventListener('change', refreshRows);
+            container.addEventListener('click', (event) => {
+                const button = event.target.closest('.remove-item-btn');
+                if (!button) return;
+                button.closest('.item-row').remove();
+                refreshRows();
+            });
+            refreshRows();
+        }
     </script>
-</body>
-</html>
+</x-public-layout>
